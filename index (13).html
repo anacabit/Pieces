@@ -1,0 +1,139 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f5efe4"><link rel="icon" type="image/png" href="./icon192.png"><link rel="apple-touch-icon" href="icon192.png"><title>Arte en piezas</title><style> *{box-sizing:border-box}body{margin:0;background:#f5efe4;color:#292722;font:16px system-ui;text-align:center}main{max-width:650px;margin:auto;padding:20px}h1{font: bold 40px Georgia;margin:12px}button,select,label.upload{font:inherit;border:1px solid #b9ad9c;border-radius:10px;background:white;padding:10px;color:inherit;cursor:pointer} .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:15px 0}#board{display:grid;aspect-ratio:1;gap:0;background:#c8bba7;padding:0;border-radius:8px;overflow:hidden;touch-action:manipulation}#board button{border:0;border-radius:0;padding:0;min-width:0;min-height:0;background-repeat:no-repeat;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#board:not(.shaped) button{box-shadow:inset 0 0 0 1px rgba(65,58,52,.25)}#board:not(.shaped) button{box-shadow:inset 0 0 0 1.5px rgba(35,30,26,.78)}#board:not(.shaped).completed button{box-shadow:none}#board button:active{cursor:grabbing}#board.shaped{display:block;position:relative;overflow:hidden;touch-action:none;gap:0;padding:0;background:#f5efe4;border-radius:0}#board.shaped button{position:absolute;background:none!important;overflow:visible;filter:none}#board.shaped button canvas{display:block;width:100%;height:100%;pointer-events:none}#board button.sel{outline:2px solid #fff;outline-offset:-3px;filter:brightness(1.15)}#board.shaped button.sel{outline:0;filter:brightness(1.18)}#preview{width:110px;border-radius:8px}small{display:block;margin:15px}#status{min-height:25px;font-weight:bold}</style><main><section id="gate"><h2>Activación de licencia</h2><p>Introduce tu código de compra.</p><input id="license" placeholder="Código individual" autocomplete="off"><details><summary>Términos de uso y privacidad</summary><p>Licencia personal, no exclusiva. No se autoriza redistribuir ni revender la aplicación o sus ilustraciones sin permiso. Conservas tus derechos sobre tus fotos; debes tener autorización para utilizarlas. Las fotos y partidas se guardan localmente en este navegador y no se envían a un servidor. Puedes eliminarlas desde la galería. Borrar los datos del navegador puede eliminar la activación y las partidas. Se respetan los derechos obligatorios del consumidor, incluidos los de devolución cuando correspondan. Versión de términos 1.1.</p><h3>Actualización, migración tecnológica y códigos de activación</h3><p>La titular de Arte en piezas se reserva el derecho de actualizar, modificar o sustituir los sistemas de instalación, alojamiento, seguridad, autenticación y activación de la aplicación, así como de migrar sus servicios a otras plataformas tecnológicas, incluyendo GitHub, Supabase, Firebase u otras que considere adecuadas.</p><p>Como consecuencia de estas modificaciones, los códigos de instalación y activación podrán ser sustituidos, renovados o invalidados por razones de seguridad, mantenimiento, actualización tecnológica o protección de los derechos de propiedad intelectual.</p><p>Los usuarios que hayan adquirido legítimamente la aplicación tendrán derecho a recibir las instrucciones y, cuando corresponda, un nuevo código de activación, sin costo adicional por dicha migración, conforme a las condiciones de su licencia original.</p><p>Las modificaciones relevantes serán comunicadas oportunamente. Se procurará preservar las fotografías personales, las partidas guardadas y las preferencias del usuario, recomendándose realizar una copia de seguridad antes de cualquier migración.</p><p>La aceptación de estos términos comprende la posibilidad de realizar dichas modificaciones tecnológicas, sin perjuicio de los derechos irrenunciables del consumidor establecidos en la legislación aplicable.</p></details><p><label><input type="checkbox" id="accept"> He leído y acepto los términos de uso.</label></p><button id="activate">Activar</button><p id="error" role="alert"></p></section><section id="game" hidden><h1>Arte en piezas</h1><p>Una pausa creativa, pieza a pieza.</p><div class="controls"><select id="theme"><option value="0">Geometría Bauhaus</option><option value="1">Jardín de colores</option><option value="2">Atardecer abstracto</option><option value="3">Atardecer con aves</option><option value="4">Gato pop art</option><option value="5">Carro deportivo</option><option value="6">Bodegón artístico</option><option value="7">Arte contemporáneo</option></select><select id="shape" aria-label="Estilo de piezas"><option value="square">Geométrico</option><option value="classic">Tradicional</option><option value="artistic">Artístico</option></select><select id="level"><option value="3">9 piezas</option><option value="4">16 piezas</option><option value="5">25 piezas</option><option value="6">36 piezas</option><option value="8">64 piezas</option></select><button id="start">Mezclar</button><label class="upload">Mi foto<input id="upload" type="file" accept="image/*" hidden></label></div><img id="preview" alt="Imagen de referencia"><p id="status" aria-live="polite"></p><div id="board"></div><small>Toca una pieza y después otra para intercambiarlas, o arrástrala hasta su destino.</small><button id="hint">Mostrar / ocultar referencia</button><div class="controls"><button id="full">Pantalla completa</button><button id="music">Música: no</button><button id="install">Instalar app</button><button id="savePhoto">Guardar foto</button><button id="exportPhoto">Descargar imagen</button><select id="gallery"><option value="">Mis fotos</option></select><button id="deletePhoto">Eliminar foto</button></div><p id="clock">00:00</p><p id="notice" role="status"></p></section></main><script>const $=id=>document.getElementById(id);let n=3,a=[],selected=-1,moves=0,src='',custom='',done=false;function art(t){let c=document.createElement('canvas');c.width=c.height=720;let x=c.getContext('2d');let p=['#e7b65d','#d74e42','#204d72','#f4e4c5','#247b73','#24252c'];x.fillStyle=p[3];x.fillRect(0,0,720,720);if(t==0){for(let i=0;i<16;i++){let u=i%4*180,v=Math.floor(i/4)*180;x.fillStyle=p[(i*3+1)%6];x.fillRect(u,v,180,180);x.fillStyle=p[(i+2)%6];x.beginPath();if(i%2)x.arc(u+90,v+90,78,0,Math.PI*2);else{x.moveTo(u,v);x.lineTo(u+180,v);x.lineTo(u,v+180);x.closePath()}x.fill()}}else if(t==1){x.fillStyle='#173e43';x.fillRect(0,0,720,720);for(let i=0;i<15;i++){let u=55+(i*173)%610,v=65+(i*227)%590;x.strokeStyle='#8cb879';x.lineWidth=9;x.beginPath();x.moveTo(u,720);x.quadraticCurveTo(u+70,v+80,u,v);x.stroke();for(let j=0;j<7;j++){let r=j*Math.PI*2/7;x.fillStyle=p[(i+j)%4];x.beginPath();x.ellipse(u+Math.cos(r)*34,v+Math.sin(r)*34,34,16,r,0,Math.PI*2);x.fill()}x.fillStyle='#e7b65d';x.beginPath();x.arc(u,v,17,0,7);x.fill()}}else{let g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,'#263b70');g.addColorStop(.55,'#ee9b72');g.addColorStop(1,'#f7dca0');x.fillStyle=g;x.fillRect(0,0,720,720);x.fillStyle='#ffdf85';x.beginPath();x.arc(480,220,100,0,7);x.fill();for(let j=0;j<5;j++){x.fillStyle=p[(j+2)%6];x.beginPath();x.moveTo(0,720);for(let i=0;i<=8;i++)x.lineTo(i*90,380+j*62+Math.sin(i*2+j)*75);x.lineTo(720,720);x.fill()}}if(t>=3)artExtra(t,x);return c.toDataURL()}function artExtra(t,x){
+ const W=720;
+ const poly=(pts,fill)=>{x.fillStyle=fill;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill()};
+ const ell=(cx,cy,rx,ry,fill)=>{x.fillStyle=fill;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fill()};
+ const line=(pts,color,w=8)=>{x.strokeStyle=color;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()};
+ x.clearRect(0,0,W,W);
+ if(t===3){
+  let g=x.createLinearGradient(0,0,0,720);[['0','#41265c'],['.35','#b64d74'],['.67','#fa9961'],['1','#ffd49a']].forEach(([p,c])=>g.addColorStop(+p,c));x.fillStyle=g;x.fillRect(0,0,720,720);
+  ell(455,365,120,120,'#ffe2a1');ell(455,365,94,94,'#fff0b9');
+  poly([[0,515],[105,475],[235,510],[345,467],[510,525],[720,478],[720,720],[0,720]],'#60486d');
+  poly([[0,592],[130,555],[255,600],[370,560],[535,598],[720,548],[720,720],[0,720]],'#293b60');
+  x.fillStyle='#c36b7b';x.fillRect(0,617,720,103);for(let j=0;j<13;j++)line([[200-j*10,640+j*6],[620+j*8,640+j*6]],'#f2a67c',3);
+  const bird=(cx,cy,k)=>{x.strokeStyle='#27243e';x.lineWidth=5*k;x.lineCap='round';x.beginPath();x.moveTo(cx-25*k,cy-8*k);x.quadraticCurveTo(cx-10*k,cy-19*k,cx,cy);x.quadraticCurveTo(cx+12*k,cy-19*k,cx+28*k,cy-9*k);x.stroke()};
+  [[120,145,1.6],[225,210,1],[340,140,1.2],[510,165,.85],[575,250,1.1],[280,285,.7],[625,110,.65]].forEach(v=>bird(...v));
+ }else if(t===4){
+  x.fillStyle='#f6cf36';x.fillRect(0,0,720,720);for(let i=0;i<12;i++){x.fillStyle=['#e83871','#19a9b1','#7043a3'][i%3];x.fillRect((i%4)*180,Math.floor(i/4)*240,180,240)}
+  ell(360,415,255,245,'#202238');poly([[175,265],[215,75],[348,242]],'#202238');poly([[370,240],[510,75],[550,275]],'#202238');
+  poly([[216,221],[234,128],[302,241]],'#ef75a8');poly([[420,242],[492,128],[511,227]],'#ef75a8');
+  ell(360,400,207,196,'#f9a33e');ell(285,379,51,68,'#fff7df');ell(435,379,51,68,'#fff7df');ell(298,391,18,48,'#1e273d');ell(423,391,18,48,'#1e273d');
+  poly([[325,470],[396,470],[360,510]],'#d52b68');line([[360,510],[360,534],[335,550]],'#222337',8);line([[360,534],[389,550]],'#222337',8);
+  for(let i=0;i<3;i++){line([[145,455+i*31],[278,470+i*15]],'#202238',7);line([[441,470+i*15],[575,455+i*31]],'#202238',7)}
+  x.font='bold 72px Georgia';x.fillStyle='#fff3db';x.fillText('POP!',42,105);
+ }else if(t===5){
+  let g=x.createLinearGradient(0,0,720,720);g.addColorStop(0,'#172c51');g.addColorStop(1,'#5a3b79');x.fillStyle=g;x.fillRect(0,0,720,720);
+  for(let i=0;i<12;i++)line([[0,i*70],[720,i*70-230]],i%2?'#394b80':'#a34e7e',8);
+  poly([[0,560],[720,505],[720,720],[0,720]],'#20212e');for(let i=0;i<5;i++)line([[i*190-150,680],[i*190+20,650]],'#f5cd6c',10);
+  ell(205,520,88,91,'#141825');ell(535,520,88,91,'#141825');ell(205,520,50,53,'#a6b6c9');ell(535,520,50,53,'#a6b6c9');
+  poly([[65,478],[125,412],[220,391],[304,310],[480,310],[574,398],[649,431],[660,500],[622,531],[607,473],[475,473],[467,533],[274,533],[272,472],[142,472],[133,530],[74,521]],'#ec4948');
+  poly([[288,324],[472,324],[555,401],[224,401]],'#15273e');poly([[300,334],[391,334],[391,389],[248,389]],'#70b8d4');poly([[407,334],[466,334],[530,389],[407,389]],'#70b8d4');
+  line([[85,458],[634,458]],'#ffb66b',10);ell(628,467,25,15,'#fff1bc');ell(98,466,21,12,'#fff1bc');
+ }else if(t===6){
+  x.fillStyle='#e5d4b8';x.fillRect(0,0,720,720);x.fillStyle='#e9b4a0';x.fillRect(0,0,720,510);
+  x.fillStyle='#f8e6c9';x.fillRect(95,70,235,305);x.fillStyle='#b8cbb1';x.fillRect(111,86,203,273);line([[213,86],[213,359]],'#f7e9d1',11);line([[111,230],[314,230]],'#f7e9d1',11);
+  x.fillStyle='#7c6271';x.fillRect(0,512,720,208);poly([[0,560],[720,530],[720,720],[0,720]],'#c88d74');
+  poly([[390,405],[505,405],[536,604],[356,604]],'#386e7c');ell(447,404,59,14,'#235262');
+  for(let i=0;i<7;i++){let a=i*2.4;line([[448,408],[448+Math.cos(a)*76,240+Math.sin(a)*35]],'#4b6c51',7);ell(448+Math.cos(a)*83,228+Math.sin(a)*40,29,45,['#f1bd4d','#e46a73','#f3e0c4'][i%3])}
+  ell(215,575,79,68,'#f3bb4e');ell(320,605,72,56,'#b54846');ell(142,631,52,42,'#5c8652');ell(266,641,39,34,'#f7d46c');
+  ell(579,602,64,24,'#f4e3c9');ell(579,582,48,58,'#eee3c8');ell(579,532,45,13,'#d5b39d');
+ }else if(t===7){
+  x.fillStyle='#f0e8dc';x.fillRect(0,0,720,720);poly([[0,0],[355,0],[188,365],[0,280]],'#f2c13d');poly([[355,0],[720,0],[720,245],[450,330]],'#313d69');
+  poly([[0,280],[188,365],[120,720],[0,720]],'#d74f4a');poly([[450,330],[720,245],[720,720],[470,720]],'#8cbdaf');
+  ell(350,355,177,178,'#242b36');ell(350,355,122,125,'#e8a9b1');poly([[300,245],[445,345],[310,475]],'#f8df84');
+  x.strokeStyle='#f4f0e7';x.lineWidth=25;x.beginPath();x.arc(350,355,159,.3,Math.PI*1.45);x.stroke();
+  for(let i=0;i<6;i++)line([[75+i*18,75],[75+i*18,205]],'#283c5a',5);
+  line([[510,540],[635,540],[635,630]],'#f8eee1',20);ell(590,130,42,42,'#ec8068');
+ }
+}
+function start(){n=+$('level').value;src=custom||art(+$('theme').value);$('preview').src=src;a=Array.from({length:n*n},(_,i)=>i);do{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.every((v,i)=>v===i));selected=-1;moves=0;done=false;newRecord=false;elapsed=0;render()}let dragFrom=-1,dragX=0,dragY=0,suppressClick=false;// Récords personales: imagen + dificultad + estilo. Guardados solo en este navegador.
+const recordStore='arte-records-v1';let recordImage='',recordFingerprint='';
+function imageFingerprint(){
+ if(recordImage===src&&recordFingerprint)return recordFingerprint;
+ let h1=2166136261,h2=2246822519;
+ for(let i=0;i<src.length;i++){let ch=src.charCodeAt(i);h1=Math.imul(h1^ch,16777619);h2=Math.imul(h2^ch,3266489917)}
+ recordImage=src;recordFingerprint=(h1>>>0).toString(16)+'-'+(h2>>>0).toString(16)+'-'+src.length;
+ return recordFingerprint;
+}
+function recordKey(){return imageFingerprint()+'|'+n+'|'+$('shape').value}
+function readRecords(){try{return JSON.parse(localStorage.getItem(recordStore))||{}}catch(e){return {}}}
+function bestMoves(){let v=readRecords()[recordKey()];return Number.isInteger(v)&&v>0?v:null}
+let newRecord=false;
+function saveRecordIfBetter(){
+ let records=readRecords(),key=recordKey(),old=records[key];newRecord=!Number.isInteger(old)||moves<old;
+ if(newRecord){records[key]=moves;try{localStorage.setItem(recordStore,JSON.stringify(records))}catch(e){$('notice').textContent='No se pudo guardar el récord: almacenamiento lleno.'}}
+}
+function swap(i,j){if(done||i===j)return;[a[i],a[j]]=[a[j],a[i]];moves++;selected=-1;done=a.every((v,k)=>v===k);if(done)saveRecordIfBetter();render()}function pick(i){if(suppressClick||done)return;if(selected===-1){selected=i;render()}else if(selected===i){selected=-1;render()}else swap(selected,i)}const pictureCache={src:'',image:null};
+function sideSeed(r,c,axis){let x=(r*1277+c*1741+(axis==='h'?391:719))|0;return Math.abs(Math.sin(x*12.9898)*43758.5453)%1}
+function edge(ctx,x,y,dx,dy,sign,artistic,seed){
+ // Rounded interlocking knob; both neighboring pieces use the same boundary.
+ const length=Math.hypot(dx,dy),nx=dy/length,ny=-dx/length;
+ const center=artistic?.5+(seed-.5)*.18:.5;
+ const radius=artistic?.125+seed*.025:.145;
+ const depth=artistic?.235+seed*.06:.26;
+ const neck=radius*.52, start=center-radius*1.52, end=center+radius*1.52;
+ const p=(t,d)=>[x+dx*t+nx*d*length*sign,y+dy*t+ny*d*length*sign];
+ const line=(t,d)=>ctx.lineTo(...p(t,d));
+ const bez=(t1,d1,t2,d2,t3,d3)=>ctx.bezierCurveTo(...p(t1,d1),...p(t2,d2),...p(t3,d3));
+ line(start,0);
+ // Narrow neck, rounded bulb, narrow neck: recognizable cardboard jigsaw silhouette.
+ bez(start+radius*.34,0,center-neck*.95,depth*.17,center-neck,depth*.31);
+ bez(center-radius*1.23,depth*.48,center-radius*1.16,depth*1.12,center,depth*1.12);
+ bez(center+radius*1.16,depth*1.12,center+radius*1.23,depth*.48,center+neck,depth*.31);
+ bez(center+neck*.95,depth*.17,end-radius*.34,0,end,0);
+ line(1,0)
+}
+function piecePath(ctx,r,c,unit,margin,style){
+ const art=style==='artistic',x=margin,y=margin;
+ const h=(rr,cc)=>sideSeed(rr,cc,'h'),v=(rr,cc)=>sideSeed(rr,cc,'v');
+ const sg=z=>z>.5?1:-1;
+ ctx.beginPath();ctx.moveTo(x,y);
+ if(r===0)ctx.lineTo(x+unit,y);else edge(ctx,x,y,unit,0,-sg(h(r-1,c)),art,h(r-1,c));
+ if(c===n-1)ctx.lineTo(x+unit,y+unit);else edge(ctx,x+unit,y,0,unit,sg(v(r,c)),art,v(r,c));
+ if(r===n-1)ctx.lineTo(x,y+unit);else edge(ctx,x+unit,y+unit,-unit,0,sg(h(r,c)),art,h(r,c));
+ if(c===0)ctx.lineTo(x,y);else edge(ctx,x,y+unit,0,-unit,-sg(v(r,c-1)),art,v(r,c-1));
+ ctx.closePath()
+}
+function paintPiece(canvas,v,style,image){
+ const unit=120,margin=40,ctx=canvas.getContext('2d');canvas.width=canvas.height=unit+margin*2;
+ let r=Math.floor(v/n),c=v%n;
+ ctx.save();piecePath(ctx,r,c,unit,margin,style);ctx.clip();
+ ctx.drawImage(image,margin-c*unit,margin-r*unit,n*unit,n*unit);
+ ctx.restore();
+ // Delinear la silueta real de la pieza, sin separarla de sus vecinas.
+ piecePath(ctx,r,c,unit,margin,style);
+ ctx.strokeStyle="rgba(35,30,26,0.82)";
+ ctx.lineWidth=2.6;
+ ctx.lineJoin="round";
+ if(!done)ctx.stroke()
+}
+function bindPiece(e,i){
+ e.dataset.index=i;e.onclick=()=>pick(i);
+ e.onpointerdown=ev=>{if(ev.pointerType==='mouse')return;dragFrom=i;dragX=ev.clientX;dragY=ev.clientY;e.setPointerCapture(ev.pointerId)};
+ e.onpointerup=ev=>{if(dragFrom<0)return;let dx=ev.clientX-dragX,dy=ev.clientY-dragY,from=dragFrom;dragFrom=-1;if(Math.hypot(dx,dy)<12)return;ev.preventDefault();suppressClick=true;
+ let target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#board button');
+ if(target)swap(from,+target.dataset.index);else{selected=from;render()}
+ setTimeout(()=>suppressClick=false,80)};
+}
+function render(){
+ let b=$('board'),style=$('shape').value,shaped=style!=='square';b.classList.toggle('shaped',shaped);b.classList.toggle('completed',done);
+ b.style.gridTemplateColumns=shaped?'':`repeat(${n},minmax(0,1fr))`;b.style.gridTemplateRows=shaped?'':`repeat(${n},minmax(0,1fr))`;
+ b.replaceChildren();
+ if(shaped){
+   let image=pictureCache.src===src?pictureCache.image:null;
+   if(!image){image=new Image();pictureCache.src=src;pictureCache.image=image;image.onload=()=>{if(src===pictureCache.src)render()};image.src=src}
+   a.forEach((v,i)=>{let e=document.createElement('button');e.type='button';e.setAttribute('aria-label','Pieza '+(i+1));
+     let r=Math.floor(i/n),c=i%n,m=40/120,sz=(1+2*m)*100/n;
+     e.style.width=sz+'%';e.style.height=sz+'%';e.style.left=((c-m)*100/n)+'%';e.style.top=((r-m)*100/n)+'%';
+     e.style.zIndex=i===selected?'3':'1';if(i===selected)e.className='sel';
+     let cv=document.createElement('canvas');e.append(cv);if(image.complete&&image.naturalWidth)paintPiece(cv,v,style,image);
+     bindPiece(e,i);b.append(e)})
+ }else a.forEach((v,i)=>{let e=document.createElement('button');e.type='button';e.setAttribute('aria-label','Pieza '+(i+1));
+   e.style.backgroundImage=`url(${src})`;e.style.backgroundSize=`${n*100}% ${n*100}%`;
+   e.style.backgroundPosition=`${v%n*100/(n-1)}% ${Math.floor(v/n)*100/(n-1)}%`;
+   if(i===selected)e.className='sel';bindPiece(e,i);b.append(e)});
+ persist();let best=bestMoves();$('status').textContent=done
+ ?'¡Excelente! Completado en '+moves+' movimientos. '+(newRecord?'¡Nuevo récord! ':'')+'Mejor marca: '+(best??moves)+' movimientos.'
+ :'Movimientos: '+moves+' · Récord de esta imagen ('+n*n+' piezas, '+$('shape').selectedOptions[0].text+'): '+(best===null?'aún no hay':' '+best+' movimientos')
+}
+$('start').onclick=start;$('level').onchange=start;$('shape').onchange=()=>{selected=-1;render()};$('theme').onchange=()=>{custom='';start()};$('hint').onclick=()=>{$('preview').hidden=!$('preview').hidden};$('upload').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Image(),url=URL.createObjectURL(f);im.onload=()=>{let c=document.createElement('canvas');c.width=c.height=720;let s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,720,720);custom=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(url);start()};im.src=url};
+let elapsed=0,active=false;const key='arte-v1';function persist(){try{localStorage.setItem(key,JSON.stringify({n,a,moves,src,custom,done,elapsed,theme:$('theme').value,shape:$('shape').value}))}catch(e){$('notice').textContent='No hay espacio para guardar la partida.'}}function restore(){try{let q=JSON.parse(localStorage.getItem(key));if(q){({n,a,moves,src,custom,done,elapsed}=q);$('level').value=n;$('theme').value=q.theme;$('shape').value=q.shape||'square';$('preview').src=src;render();return}}catch(e){}start()}function unlock(){active=true;$('gate').hidden=true;$('game').hidden=false;restore();refresh()}const hashes=["2e0a2972694825bbf23370ba2385bc95b22abfa0ff25fe6f9286756ecf3945d2", "673d276fe07c14bdd82a34a1afb7978c319c8446def9409251a54b44fb60d110", "1365c31c9d61407f33405d60bff5acc3f6ff7b691808bd7e21cab7bc37d226bb", "da586de40f946683dc260a3f7296596dc8abdfee0ffff3aaab15b51d7a76983a", "f1c45895a04f537d60386ffc8e101880b063ec2ea9af66d1ef904b8ca9ce6bfb", "55ab1f78c82f547467c7369e077b38d2492f0904f42b3191ac349d92c46cee85", "a86de3d4906636dbc3333f67b93db37eb894454c6b9bb593e46f76a0947525c8", "f3fdd37bb2d2e3c75b160a59f92a0b23edcb9774f1bd4425f6af2c07069f51fc", "764a007ead1c81127c1eeefe668610ed7bae59fc0d1b14df32785dd9e0b7c19e", "8c1f2a01c586db6464d8aab9382441a1547d2b8b57b8ff5768ae05a3bfcef047", "f967a09f06310beaa437810c8621664c9c48b0ef1ce1f2668ee4ff3332b672f1", "7be6ac9ddcd1ce2b26a211b896b32e731d3bf98b2dc0a04c4d37f2bfe9a8988b", "7e90e060ba9482305eaad183024fd3ba8914b9cdf1886036e89fdb45cacb0e82", "c3d18a9efa35f24021636577a21ac3d1c45b046ee2a7ae000516d7cf8d5962c4", "5df571509441ec3ea9d1106c93c4192efa56585b02261c9285906d1cd3635411", "7331c72015692fbf727b29beae69b0e881b255236f18f31d965e4663b78a261f", "3eaacb6a58e9f691a99af9253fd663a70441658b3f06fb108441990e41c561ad", "87528ec3639c15dd38e35ed493a93a591ef4e7a4517efe9ea5de7f0bd2f8167a", "9906faf3ce269c09171a30285ecdb1112b4234020b6ba11294c182524f57dbdd", "3f187e9336faf986de777a47a65672e4ea50c9e327f7564e0ed722af30eef891", "c559439a8a4a2f799e53eda2c2fb15b737ffb05f80e839a1cdf8af6ea5356d1d"]; $('activate').onclick=async()=>{if(!$('accept').checked){$('error').textContent='Debes aceptar los términos.';return}try{let h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('license').value.trim().toUpperCase()))),b=>b.toString(16).padStart(2,'0')).join('');if(!hashes.includes(h))throw Error();localStorage.setItem('arte-license',h);localStorage.setItem('arte-terms','1.1');unlock()}catch(e){$('error').textContent='Código inválido o navegador sin almacenamiento seguro.'}};if(hashes.includes(localStorage.getItem('arte-license'))&&localStorage.getItem('arte-terms')==='1.1')unlock();setInterval(()=>{if(active&&!done&&!document.hidden){elapsed++;if(elapsed%5===0)persist()}$('clock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0')},1000);addEventListener('pagehide',()=>{if(active)persist()});$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('notice').textContent='Instala la app para disfrutar de una pantalla sin barra del navegador.'}};let ac,loop,musicStep=0;const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];function note(){if(!ac)return;let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=melody[musicStep++%melody.length];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.65);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.7)}$('music').onclick=async()=>{if(loop){clearInterval(loop);loop=null;await ac.suspend();$('music').textContent='Música: no'}else{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();note();loop=setInterval(note,550);$('music').textContent='Música: sí'}};function photos(){try{return JSON.parse(localStorage.getItem('arte-photos'))||[]}catch(e){return []}}function refresh(){$('gallery').replaceChildren(new Option('Mis fotos',''));photos().forEach((v,i)=>$('gallery').add(new Option(v.name,i)))}$('savePhoto').onclick=()=>{if(!custom){$('notice').textContent='Importa primero una foto.';return}let list=photos();list.push({name:'Foto '+new Date().toLocaleString(),src:custom});try{localStorage.setItem('arte-photos',JSON.stringify(list));refresh();$('notice').textContent='Foto guardada.'}catch(e){$('notice').textContent='Galería llena. Elimina alguna foto.'}};$('gallery').onchange=()=>{if($('gallery').value==='')return;custom=photos()[+$('gallery').value].src;start()};$('deletePhoto').onclick=()=>{if($('gallery').value==='')return;let list=photos();list.splice(+$('gallery').value,1);localStorage.setItem('arte-photos',JSON.stringify(list));refresh();$('notice').textContent='Foto eliminada de la galería; puede permanecer en la partida actual.'};$('exportPhoto').onclick=()=>{let a=document.createElement('a');a.href=src;a.download='arte-en-piezas.'+(src.startsWith('data:image/jpeg')?'jpg':'png');a.click()};let promptInstall;addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});$('install').onclick=async()=>{if(promptInstall){await promptInstall.prompt();promptInstall=null}else $('notice').textContent='Android: menú del navegador → Instalar aplicación. iPhone: Safari → Compartir → Añadir a pantalla de inicio.'};if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></html>
